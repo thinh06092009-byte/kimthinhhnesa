@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra cứu học tập</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 15px 0;
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+
+    select, input {
+      width: 80%;
+      max-width: 600px;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 1rem;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .result {
+      background: white;
+      margin: 10px auto;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: left;
+      max-width: 600px;
+    }
+
+    footer {
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 1.6rem;
+    }
+  </style>
+</head>
+<body>
+  <header>📚 Ứng dụng Tra Cứu Học Tập</header>
+
+  <select id="subjectSelect">
+    <option value="all">Tất cả môn</option>
+    <option value="toan">Toán học</option>
+    <option value="ly">Vật lý</option>
+    <option value="hoa">Hóa học</option>
+    <option value="van">Ngữ văn</option>
+    <option value="su">Lịch sử</option>
+    <option value="dia">Địa lý</option>
+  </select>
+
+  <input type="text" id="searchInput" placeholder="🔍 Nhập từ khóa cần tra cứu...">
+  <div id="results"></div>
+
+  <footer>Made by Kim Thịnh đẹp trai số 1.</footer>
+
+  <script>
+    const data = [
+      // --- TOÁN ---
+      { subject: "toan", key: "hằng đẳng thức", info: " ( a + b )2 = a2 + 2ab + b2" },
+      { subject: "toan", key: "độ thị đường thẳng ", info: "Dạng y = ax + b (a ≠ 0). Đồ thị là đường thẳng." },
+      { subject: "toan", key: "định lý Pitago", info: "Trong tam giác vuông: a² + b² = c²." },
+      { subject: "toan", key: "công thức diện tích hình tròn", info: "S = πr²." },
+
+      // --- LÝ ---
+      { subject: "ly", key: "định luật Ôm", info: "I = U / R." },
+      { subject: "ly", key: "công cơ học", info: "A = F × s × cosα." },
+      { subject: "ly", key: "điện năng tiêu thụ", info: "A = UIt." },
+
+      // --- HÓA ---
+      { subject: "hoa", key: "định luật bảo toàn khối lượng", info: "Tổng khối lượng các chất trước phản ứng = sau phản ứng." },
+      { subject: "hoa", key: "mol", info: "1 mol chất có 6,022×10²³ hạt (nguyên tử, phân tử...)." },
+      { subject: "hoa", key: "phản ứng oxi hóa khử", info: "Có sự thay đổi số oxi hóa giữa các nguyên tố." },
+
+      // --- VĂN ---
+      { subject: "van", key: "tràng giang", info: "Bài thơ của Huy Cận, gợi nỗi buồn cô đơn, nhớ quê hương." },
+      { subject: "van", key: "nhớ đồng", info: "Bài thơ của Tố Hữu, thể hiện tình yêu quê hương đất nước trong tù." },
+      { subject: "van", key: "tôi đi học", info: "Bài của Thanh Tịnh, kể lại kỷ niệm buổi đầu đến trường." },
+
+      // --- SỬ ---
+      { subject: "su", key: "cách mạng tháng tám", info: "Diễn ra năm 1945, giành chính quyền về tay nhân dân." },
+      { subject: "su", key: "khởi nghĩa Nam Kỳ", info: "Nổ ra tháng 11/1940, là cuộc nổi dậy chống Pháp thất bại nhưng thể hiện tinh thần yêu nước." },
+      { subject: "su", key: "ngô quyền", info: "Người lãnh đạo chiến thắng Bạch Đằng năm 938, chấm dứt 1000 năm Bắc thuộc." },
+
+      // --- ĐỊA ---
+      { subject: "dia", key: "vị trí địa lý việt nam", info: "Nằm ở Đông Nam Á, giáp biển Đông, có vị trí chiến lược quan trọng." },
+      { subject: "dia", key: "khí hậu việt nam", info: "Mang tính chất nhiệt đới ẩm gió mùa, phân hóa theo mùa và vùng." },
+      { subject: "dia", key: "địa hình việt nam", info: "Chủ yếu là đồi núi thấp, chiếm khoảng 3/4 diện tích lãnh thổ." }
+    ];
+
+    const subjectSelect = document.getElementById("subjectSelect");
+    const searchInput = document.getElementById("searchInput");
+    const resultsDiv = document.getElementById("results");
+
+    function search() {
+      const keyword = searchInput.value.toLowerCase();
+      const subject = subjectSelect.value;
+      resultsDiv.innerHTML = "";
+
+      const found = data.filter(item => {
+        const matchKeyword = item.key.toLowerCase().includes(keyword);
+        const matchSubject = subject === "all" || item.subject === subject;
+        return matchKeyword && matchSubject;
+      });
+
+      if (found.length === 0) {
+        resultsDiv.innerHTML = "<p>❌ Không tìm thấy kết quả phù hợp.</p>";
+      } else {
+        found.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "result";
+          div.innerHTML = `<strong>${item.key}</strong><br>${item.info}`;
+          resultsDiv.appendChild(div);
+        });
+      }
+    }
+
+    searchInput.addEventListener("input", search);
+    subjectSelect.addEventListener("change", search);
+  </script>
+</body>
+</html>
